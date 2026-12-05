@@ -5,6 +5,8 @@ import { query } from '@/lib/db';
 import { money, fmtDate, SET_LABELS } from '@/lib/format';
 import { ChargeBadge, StatusBadge } from '@/app/components/ui';
 import { getFeed, excerpt } from '@/lib/news';
+import { getOpenUnvoted, fmtDateTime } from '@/lib/elections';
+import { getOpenMeetings } from '@/lib/meetings';
 
 export default async function Dashboard() {
   const user = await requireUser();
@@ -14,6 +16,8 @@ export default async function Dashboard() {
       WHERE p.user_id = $1 ORDER BY p.created_at DESC LIMIT 5`,
     [user.id]
   );
+  const elections = await getOpenUnvoted(user.id);
+  const meetings = await getOpenMeetings(user);
   const latest = await getFeed(user.id, null, { limit: 4 });
   const urgentUnread = latest.filter((p) => p.priority === 'urgent' && !p.is_read);
   const first = user.full_name.split(' ').slice(-1)[0];
@@ -29,6 +33,16 @@ export default async function Dashboard() {
         <Link href="/pay" className="btn">Make a payment</Link>
       </div>
 
+      {meetings.map((m) => (
+        <Link key={`m${m.id}`} href={`/meeting/${m.id}`} className="notice-strip vote">
+          Meeting open: {m.title} ({fmtDateTime(m.starts_at)}). Join now →
+        </Link>
+      ))}
+      {elections.map((e) => (
+        <Link key={`e${e.id}`} href={`/elections/${e.id}`} className="notice-strip vote">
+          Voting is open: {e.title} — closes {fmtDateTime(e.ends_at)}. Vote now →
+        </Link>
+      ))}
       {urgentUnread.map((p) => (
         <Link key={p.id} href={`/news/${p.id}`} className="notice-strip">Urgent: {p.title} →</Link>
       ))}

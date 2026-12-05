@@ -2,6 +2,8 @@ import { requireUser, ROLE_LABELS, isFinance } from '@/lib/auth';
 import { query } from '@/lib/db';
 import Shell from '@/app/components/Shell';
 import { getUnreadCount } from '@/lib/news';
+import { getOpenUnvoted } from '@/lib/elections';
+import { getOpenMeetings } from '@/lib/meetings';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,8 +20,10 @@ export default async function PortalLayout({ children }) {
     pendingMembers = rows[0].members;
   }
   const unreadNews = await getUnreadCount(user.id);
+  const openElections = (await getOpenUnvoted(user.id)).length;
+  const openMeetings = (await getOpenMeetings(user)).length;
   return (
-    <Shell user={user} roleLabel={ROLE_LABELS[user.role]} pendingSlips={pendingSlips} pendingMembers={pendingMembers} unreadNews={unreadNews}>
+    <Shell user={user} roleLabel={ROLE_LABELS[user.role]} pendingSlips={pendingSlips} pendingMembers={pendingMembers} unreadNews={unreadNews} openElections={openElections} openMeetings={openMeetings}>
       {children}
     </Shell>
   );

@@ -12,7 +12,7 @@ export async function GET(_req, { params }) {
   if (parts[0] === 'slips') {
     const ownerId = Number(parts[1]);
     if (ownerId !== user.id && !isFinance(user)) return new Response('Forbidden', { status: 403 });
-  } else if (parts[0] === 'posts') {
+  } else if (parts[0] === 'posts' || parts[0] === 'candidates' || parts[0] === 'photos') {
     // news/announcement images: any signed-in member
   } else {
     return new Response('Not found', { status: 404 });
@@ -27,7 +27,7 @@ export async function GET(_req, { params }) {
       headers: {
         'Content-Type': MIME_BY_EXT[ext] || 'application/octet-stream',
         'Content-Disposition': 'inline',
-        'Cache-Control': 'private, max-age=3600',
+        'Cache-Control': parts[0] === 'photos' ? 'private, max-age=604800, immutable' : 'private, max-age=3600',
         'X-Content-Type-Options': 'nosniff',
       },
     });

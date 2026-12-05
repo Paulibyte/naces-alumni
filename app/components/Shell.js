@@ -4,12 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logoutAction } from '@/app/actions/auth';
 
-export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, unreadNews, children }) {
+export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, unreadNews, openElections, openMeetings, children }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const fin = user.role === 'fin_sec' || user.role === 'admin';
   const admin = user.role === 'admin';
   const publisher = user.role === 'publicity' || admin;
+  const electoral = user.role === 'electoral' || admin;
   const L = ({ href, children: c, count }) => (
     <Link
       href={href}
@@ -44,6 +45,10 @@ export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, u
           <div className="nav-label">Association</div>
           <L href="/news" count={unreadNews}>Announcements & News</L>
           {publisher && <L href="/news/manage">Manage posts</L>}
+          <L href="/elections" count={openElections}>Elections</L>
+          <L href="/meetings" count={openMeetings}>Meetings</L>
+          <L href="/library">Library</L>
+          {electoral && <L href="/elections/manage">Manage elections</L>}
 
           {fin && (
             <>
