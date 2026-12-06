@@ -3,14 +3,17 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logoutAction } from '@/app/actions/auth';
+import { BrandMark } from './Brand';
 
-export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, unreadNews, openElections, openMeetings, shopToReview, children }) {
+export default function Shell({ brand, modules: on, user, roleLabel, pendingSlips, pendingMembers, unreadNews, openElections, openMeetings, shopToReview, toAuthorise, savingsToConfirm, children }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const fin = user.role === 'fin_sec' || user.role === 'admin';
   const admin = user.role === 'admin';
   const publisher = user.role === 'publicity' || admin;
   const electoral = user.role === 'electoral' || admin;
+  const treasury = ['fin_sec', 'treasurer', 'admin'].includes(user.role);
+  const authoriser = ['president', 'admin'].includes(user.role);
   const L = ({ href, children: c, count }) => (
     <Link
       href={href}
@@ -25,31 +28,33 @@ export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, u
   return (
     <>
       <div className="mobile-top">
-        <b>NACES Alumni</b>
+        <b>{brand.org_name}</b>
         <button onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
       </div>
       <div className="shell">
         <aside className={`side ${open ? 'open' : ''}`}>
           <div className="brand">
-            <div className="brand-badge">NACES</div>
+            <BrandMark brand={brand} />
             <div>
-              <b>NACES Alumni</b>
-              <span>ND 2005 · HND 2008 · FEDPONEK</span>
+              <b>{brand.org_name}</b>
+              {brand.tagline && <span>{brand.tagline}</span>}
             </div>
           </div>
           <div className="nav-label">My account</div>
           <L href="/dashboard">Dashboard</L>
           <L href="/pay">Make a payment</L>
           <L href="/payments">My payments</L>
+          {on.savings && <L href="/savings">My savings</L>}
 
           <div className="nav-label">Association</div>
-          <L href="/news" count={unreadNews}>Announcements & News</L>
-          {publisher && <L href="/news/manage">Manage posts</L>}
-          <L href="/elections" count={openElections}>Elections</L>
-          <L href="/meetings" count={openMeetings}>Meetings</L>
-          <L href="/library">Library</L>
-          <L href="/shop">Shop</L>
-          {electoral && <L href="/elections/manage">Manage elections</L>}
+          {on.news && <L href="/news" count={unreadNews}>Announcements & News</L>}
+          {on.news && publisher && <L href="/news/manage">Manage posts</L>}
+          {on.elections && <L href="/elections" count={openElections}>Elections</L>}
+          {on.elections && electoral && <L href="/elections/manage">Manage elections</L>}
+          {on.meetings && <L href="/meetings" count={openMeetings}>Meetings</L>}
+          {on.treasury && <L href="/treasury">Association account</L>}
+          {on.library && <L href="/library">Archive &amp; Library</L>}
+          {on.shop && <L href="/shop">Shop</L>}
 
           {fin && (
             <>
@@ -59,13 +64,21 @@ export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, u
               <L href="/finance/bill">Bill members</L>
               <L href="/finance/types">Payment types</L>
               <L href="/finance/members">Member balances</L>
-              <L href="/shop/manage" count={shopToReview}>Shop orders</L>
+              {on.shop && <L href="/shop/manage" count={shopToReview}>Shop orders</L>}
+            </>
+          )}
+          {(treasury || authoriser) && (on.treasury || (treasury && on.savings)) && (
+            <>
+              <div className="nav-label">Treasury</div>
+              {on.treasury && <L href="/treasury/manage" count={toAuthorise}>{authoriser ? 'Account & authorisations' : 'Manage account'}</L>}
+              {treasury && on.savings && <L href="/savings/manage" count={savingsToConfirm}>Manage savings</L>}
             </>
           )}
           {fin && (
             <>
               <div className="nav-label">Administration</div>
               <L href="/admin/members" count={pendingMembers}>Members & verification</L>
+              {admin && <L href="/admin/settings">Settings</L>}
             </>
           )}
 
@@ -75,6 +88,7 @@ export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, u
             <form action={logoutAction}>
               <button type="submit">Log out</button>
             </form>
+            <button type="button" className="install-link" onClick={() => window.dispatchEvent(new Event('show-install'))}>📲 Install app</button>
           </div>
         </aside>
         <main className="main">{children}</main>

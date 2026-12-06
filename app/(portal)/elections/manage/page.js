@@ -4,6 +4,7 @@ import { query } from '@/lib/db';
 import { phaseOf, fmtDateTime } from '@/lib/elections';
 import { PhaseBadge } from '../ui';
 import ElectionForm from './ElectionForm';
+import { getSettings } from '@/lib/settings';
 
 export default async function ManageElections() {
   await requireUser(['electoral', 'admin']);
@@ -40,7 +41,7 @@ export default async function ManageElections() {
         </div>
         <div className="card">
           <h2>New election</h2>
-          <ElectionForm />
+          <ElectionForm positions={(await getSettings()).positions} />
         </div>
       </div>
     </>

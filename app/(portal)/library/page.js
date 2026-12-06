@@ -35,7 +35,7 @@ export default async function Library({ searchParams }) {
     <>
       <div className="page-head">
         <div>
-          <h1>Library</h1>
+          <h1>Archive &amp; Library</h1>
           <div className="muted">The association&apos;s constitution, minutes, reports and forms, plus photos from our events.</div>
         </div>
       </div>

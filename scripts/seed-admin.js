@@ -14,10 +14,10 @@ const { Client } = require('pg');
   const hash = await bcrypt.hash(ADMIN_PASSWORD, 12);
   const { rows } = await client.query(
     `INSERT INTO users (full_name, email, alumni_set, password_hash, role, status, approved_at)
-     VALUES ($1, $2, 'BOTH', $3, 'admin', 'approved', now())
+     VALUES ($1, $2, NULL, $3, 'admin', 'approved', now())
      ON CONFLICT ((lower(email))) DO UPDATE SET password_hash = EXCLUDED.password_hash, role = 'admin', status = 'approved'
      RETURNING id`,
-    [ADMIN_NAME || 'NACES Admin', ADMIN_EMAIL.trim().toLowerCase(), hash]
+    [ADMIN_NAME || 'Administrator', ADMIN_EMAIL.trim().toLowerCase(), hash]
   );
   console.log(`Admin ready (user id ${rows[0].id}): ${ADMIN_EMAIL}`);
   await client.end();

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
+import { getSettings } from '@/lib/settings';
 import { money, fmtDate } from '@/lib/format';
 import { SHOP_MANAGERS, getOrder, orderNo } from '@/lib/shop';
 import {
@@ -11,6 +12,7 @@ import OrderItems from '../../../OrderItems';
 
 export default async function ManageOrder({ params, searchParams }) {
   await requireUser(SHOP_MANAGERS);
+  const cfg = await getSettings();
   const sp = await searchParams;
   const o = await getOrder(Number((await params).id));
   if (!o) notFound();
@@ -20,7 +22,7 @@ export default async function ManageOrder({ params, searchParams }) {
       <div className="small"><Link href="/shop/manage">← Manage shop</Link></div>
       <div className="page-head">
         <div>
-          <h1>Order {orderNo(o.id)}</h1>
+          <h1>Order {orderNo(o.id, cfg.order_prefix)}</h1>
           <div className="muted small">{o.full_name} · {o.phone || o.member_phone} · placed {fmtDate(o.created_at)}</div>
         </div>
         <OrderStatus status={o.status} />

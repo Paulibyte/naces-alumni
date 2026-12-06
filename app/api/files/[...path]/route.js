@@ -1,5 +1,5 @@
 import fs from 'fs/promises';
-import { getCurrentUser, isFinance } from '@/lib/auth';
+import { getCurrentUser, isFinance, isExecutive } from '@/lib/auth';
 import { resolveUpload, MIME_BY_EXT } from '@/lib/uploads';
 
 // Serves uploaded files only to people allowed to see them.
@@ -11,7 +11,11 @@ export async function GET(_req, { params }) {
 
   if (parts[0] === 'slips') {
     const ownerId = Number(parts[1]);
-    if (ownerId !== user.id && !isFinance(user)) return new Response('Forbidden', { status: 403 });
+    if (ownerId !== user.id && !isFinance(user) && user.role !== 'treasurer') return new Response('Forbidden', { status: 403 });
+  } else if (parts[0] === 'statements') {
+    if (!isExecutive(user)) return new Response('Forbidden', { status: 403 });
+  } else if (parts[0] === 'receipts') {
+    // withdrawal receipts: visible to every signed-in member (transparency)
   } else if (parts[0] === 'posts' || parts[0] === 'candidates' || parts[0] === 'photos' || parts[0] === 'products') {
     // news/announcement images: any signed-in member
   } else {

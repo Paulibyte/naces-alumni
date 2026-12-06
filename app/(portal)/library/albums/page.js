@@ -19,7 +19,7 @@ export default async function Albums({ searchParams }) {
     <>
       <div className="page-head">
         <div>
-          <h1>Library</h1>
+          <h1>Archive &amp; Library</h1>
           <div className="muted">Photos from our reunions, meetings and events.</div>
         </div>
       </div>

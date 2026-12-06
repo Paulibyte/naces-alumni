@@ -2,6 +2,7 @@ import { requireUser } from '@/lib/auth';
 import { getStanding } from '@/lib/finance';
 import { query } from '@/lib/db';
 import PayForm from './PayForm';
+import { getSettings } from '@/lib/settings';
 
 export default async function PayPage() {
   const user = await requireUser();
@@ -9,11 +10,8 @@ export default async function PayPage() {
   const { rows: voluntaryTypes } = await query(
     `SELECT id, name, category, description, default_amount FROM payment_types WHERE active AND billing='voluntary' ORDER BY name`
   );
-  const bank = {
-    bank: process.env.NEXT_PUBLIC_BANK_NAME,
-    name: process.env.NEXT_PUBLIC_ACCOUNT_NAME,
-    number: process.env.NEXT_PUBLIC_ACCOUNT_NUMBER,
-  };
+  const cfg = await getSettings();
+  const bank = { bank: cfg.bank_name || '—', name: cfg.account_name || '—', number: cfg.account_number || 'Not set yet — ask the Financial Secretary' };
   return (
     <>
       <div className="page-head">

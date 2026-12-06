@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { query } from '@/lib/db';
 import { getStanding } from '@/lib/finance';
-import { money, fmtDate, SET_LABELS, METHOD_LABELS } from '@/lib/format';
+import { money, fmtDate, METHOD_LABELS } from '@/lib/format';
 import { ChargeBadge, StatusBadge } from '@/app/components/ui';
 import { voidCharge } from '@/app/actions/finance';
 import RecordPaymentForm from './RecordPaymentForm';
@@ -27,7 +27,7 @@ export default async function MemberStatement({ params }) {
         <div>
           <div className="small"><Link href="/finance/members">← Member balances</Link></div>
           <h1>{m.full_name}</h1>
-          <div className="muted">{SET_LABELS[m.alumni_set]} · {m.department} · {m.phone} · {m.email}</div>
+          <div className="muted">{[m.alumni_set, m.department, m.phone, m.email].filter(Boolean).join(' · ')}</div>
         </div>
       </div>
       <div className="grid g4" style={{ marginBottom: 18 }}>

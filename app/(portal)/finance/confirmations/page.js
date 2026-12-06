@@ -1,6 +1,6 @@
 import { requireUser } from '@/lib/auth';
 import { query } from '@/lib/db';
-import { money, fmtDate, METHOD_LABELS, SET_LABELS } from '@/lib/format';
+import { money, fmtDate, METHOD_LABELS } from '@/lib/format';
 import { StatusBadge } from '@/app/components/ui';
 import { confirmPayment, rejectPayment, reopenPayment } from '@/app/actions/finance';
 
@@ -48,7 +48,7 @@ export default async function Confirmations({ searchParams }) {
               <div style={{ flex: 1, minWidth: 240 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
                   <div>
-                    <b>{p.full_name}</b> <span className="small muted">· {SET_LABELS[p.alumni_set]} · {p.phone}</span>
+                    <b>{p.full_name}</b> <span className="small muted">· {[p.alumni_set, p.phone].filter(Boolean).join(' · ')}</span>
                     <div className="small muted">Paid {fmtDate(p.paid_on)} by {METHOD_LABELS[p.method]}{p.reference ? ` · Ref ${p.reference}` : ''} · submitted {fmtDate(p.created_at)}</div>
                   </div>
                   <div style={{ fontSize: '1.3rem', fontWeight: 700 }}>{money(p.amount)}</div>

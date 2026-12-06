@@ -41,7 +41,7 @@ export async function saveMeeting(_prev, fd) {
     return { ok: 'Meeting updated.' };
   }
   if (starts < new Date(Date.now() - 60 * 60000)) return { error: 'That time has already passed.', values };
-  const room = `naces-${crypto.randomBytes(9).toString('base64url')}`;
+  const room = `mtg-${crypto.randomBytes(9).toString('base64url')}`;
   const { rows } = await query(
     `INSERT INTO meetings (title, agenda, audience, starts_at, duration_min, room_name, created_by)
      VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,

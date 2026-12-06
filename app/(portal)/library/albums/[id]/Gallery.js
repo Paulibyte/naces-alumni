@@ -39,7 +39,7 @@ export default function Gallery({ photos, canManage, coverId, albumTitle }) {
           <div className="lb-top" onClick={(e) => e.stopPropagation()}>
             <span>{open + 1} / {photos.length}</span>
             <div className="row-actions">
-              <a className="btn secondary sm" href={`/api/files/${p.path}`} download={`naces-photo-${p.id}.jpg`}>Download</a>
+              <a className="btn secondary sm" href={`/api/files/${p.path}`} download={`photo-${p.id}.jpg`}>Download</a>
               {canManage && (
                 <>
                   {p.id !== coverId && (

@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { redirect } from 'next/navigation';
 import { query } from '@/lib/db';
 import { createSession, destroySession } from '@/lib/auth';
+import { getSettings } from '@/lib/settings';
 
 const clean = (v) => (typeof v === 'string' ? v.trim() : '');
 
@@ -21,8 +22,14 @@ export async function registerAction(_prev, formData) {
   if (data.full_name.length < 3) return { error: 'Enter your full name.', data };
   if (!/^\S+@\S+\.\S+$/.test(data.email)) return { error: 'Enter a valid email address.', data };
   if (!/^[0-9+\s-]{7,20}$/.test(data.phone)) return { error: 'Enter a valid phone number.', data };
-  if (!['ND2005', 'HND2008', 'BOTH'].includes(data.alumni_set)) return { error: 'Choose your set.', data };
-  if (!data.department) return { error: 'Enter your department.', data };
+  const cfg = await getSettings();
+  if (cfg.groups.length) {
+    if (!cfg.groups.includes(data.alumni_set)) return { error: `Choose your ${cfg.group_label.toLowerCase()}.`, data };
+  } else data.alumni_set = '';
+  if (cfg.dept_mode === 'hidden') data.department = '';
+  else if (cfg.dept_mode === 'required' && !data.department) return { error: `Enter your ${cfg.dept_label.toLowerCase()}.`, data };
+  if (cfg.idno_mode === 'hidden') data.matric_no = '';
+  else if (cfg.idno_mode === 'required' && !data.matric_no) return { error: `Enter your ${cfg.idno_label.toLowerCase()}.`, data };
   if (password.length < 8) return { error: 'Password must be at least 8 characters.', data };
   if (password !== confirm) return { error: 'Passwords do not match.', data };
 
@@ -33,7 +40,7 @@ export async function registerAction(_prev, formData) {
   await query(
     `INSERT INTO users (full_name, email, phone, alumni_set, department, matric_no, password_hash)
      VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-    [data.full_name, data.email, data.phone, data.alumni_set, data.department, data.matric_no || null, hash]
+    [data.full_name, data.email, data.phone, data.alumni_set || null, data.department || null, data.matric_no || null, hash]
   );
   redirect('/pending');
 }

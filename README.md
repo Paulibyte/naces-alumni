@@ -1,7 +1,59 @@
-# NACES Alumni App — ND 2005 & HND 2008 Sets, FEDPONEK
+# Association Portal
 
-Members' portal for the NACES ND 2005 / HND 2008 alumni of Federal Polytechnic Nekede, Owerri.
-Next.js 15 + self-hosted PostgreSQL + local file storage, for the Hostinger VPS.
+A members' portal any alumni association, old students' body, club, cooperative or professional group can run on its
+own server: member registration and verification, dues and levies with slip confirmation, announcements, secret-ballot
+elections, video meetings, an archive of documents and photos, a shop, a savings scheme and a transparent association
+account. Built first for NACES (ND 2005 / HND 2008 sets, Federal Polytechnic Nekede) — and reusable by any group.
+
+Next.js 15 + PostgreSQL + local file storage. Runs entirely on your own VPS — no Supabase or other cloud database.
+
+## Make it your group's own (Admin → Settings)
+
+Everything group-specific is a setting — no code changes or rebuilds:
+
+| Section | What you can change |
+|---|---|
+| **Branding** | Name, short name (badge), tagline, logo (also the browser tab icon), main and accent colours (checked to stay readable) |
+| **Members & registration** | What groups are called (Set, Class, Chapter, Branch…) and the list members pick from; a second field (Department, Course, Town…) and an ID-number field, each required, optional or hidden; hint text; a help contact on the login page. Rename a group for existing members with `Old name => New name`. |
+| **Payment details** | Bank, account name and number shown to members; shop order-number prefix |
+| **Modules** | Switch News, Elections, Meetings, Archive & Library, Shop, Savings or the Association account on/off. Members, dues and verification are always on. Data is kept when a module is off. |
+| **Elections** | The standard list of positions added to each new election |
+
+## Install as an app (PWA)
+
+Members can install the portal on their phone or computer like a normal app — no app store needed:
+- **Android / Chrome / Edge**: a banner offers **Install**; one tap adds it to the home screen.
+- **iPhone / iPad**: the banner shows how: Share → **Add to Home Screen** (Apple doesn't allow an install button).
+- "Not now" is remembered for 14 days; members can always use **📲 Install app** at the bottom of the menu.
+- The app name, icon and colour come from **Settings**, so each group's installed app carries its own branding.
+- Offline it shows a friendly "You're offline" screen. For privacy, pages with members' data (balances, payments,
+  votes) are never stored on the device — only the app's code and the offline page.
+- Requires the site to be on **HTTPS** (e.g. after certbot).
+
+## Setting up for a new group (on the same VPS or another)
+
+Each group gets its **own copy**: its own database, upload folder, port and address. Nothing is shared between groups.
+
+```bash
+# 1. Database (choose names for this group, e.g. "uosa")
+sudo -u postgres psql -c "CREATE USER uosa WITH PASSWORD 'STRONG_PASSWORD';"
+sudo -u postgres psql -c "CREATE DATABASE uosa OWNER uosa;"
+
+# 2. Code
+cd /var/www && git clone https://github.com/Paulibyte/naces-alumni.git uosa && cd uosa
+cp .env.example .env && nano .env      # DATABASE_URL, UPLOAD_DIR=/var/www/uosa-uploads, ADMIN_EMAIL/PASSWORD
+mkdir -p /var/www/uosa-uploads
+npm ci && npm run migrate && npm run seed:admin
+NODE_OPTIONS=--max-old-space-size=2048 npm run build
+
+# 3. Run on a free port (check with: ss -ltnp | grep 3030)
+pm2 start node_modules/.bin/next --name uosa -- start -p 3030 && pm2 save
+```
+Then point a subdomain at the server, add an Nginx site for it (as below, with its port) and run certbot.
+Log in with the admin email/password from `.env` and open **Settings** to brand it. One self-hosted meeting server
+(LiveKit) can serve every group on the VPS — give each `.env` the same `LIVEKIT_*` values.
+
+Updating every group later: in each folder, `git pull && npm ci && npm run migrate && npm run build && pm2 restart <name>`.
 
 ## Stage 1 (this build) — members & finance
 
@@ -80,7 +132,7 @@ records, so voiding a charge or undoing a confirmation keeps the books correct. 
 - **Hosts** (the person who called the meeting, Secretary, Administrator) can lower hands, mute a member's mic,
   remove a member, and **End meeting for everyone** (nobody can rejoin). A meeting nobody ends closes itself 3 hours after its planned finish.
 - **Attendance** is recorded automatically — who joined and when — for minutes and quorum.
-- Camera and microphone only work over **HTTPS**, so the app must be on its domain (naces.jobtins.com).
+- Camera and microphone only work over **HTTPS**, so the app must be on its own HTTPS address (e.g. portal.example.com).
   See *Setting up the meeting server* below.
 
 ## Stage 6 — Shop
@@ -89,7 +141,7 @@ records, so voiding a charge or undoing a confirmation keeps the books correct. 
 - **Products**: name, category, price, up to 6 pictures (resized automatically), optional choices such as
   sizes ("S, M, L, XL"), and stock — or leave stock blank for made-to-order items. Hide a product to take it off the shop.
 - **Members**: browse, pick a size and quantity, add to cart, check out (pick up or delivery), then pay by bank
-  transfer and upload the slip on the order page. Order numbers look like `NACES-00012`.
+  transfer and upload the slip on the order page. Order numbers look like `ORD-00012` (prefix set in Settings).
 - **Stock is held** the moment an order is placed, so items can't be oversold; it is returned if the order is cancelled.
   A member can cancel their own order before paying.
 - **Fin Sec flow**: confirm or reject the slip (with a reason the member sees) → mark ready for pickup / out for delivery
@@ -97,16 +149,42 @@ records, so voiding a charge or undoing a confirmation keeps the books correct. 
 - Prices are copied into each order, so changing a price later never changes past orders.
 - Shop money is kept separate from dues and levies.
 
+## Stage 7 — Association account & Savings
+
+**Association account (every member can see it)**
+- Balance in the account, split into **Association funds** and **Members' savings held** (savings can't be spent).
+- Worked out from everything the app records: opening balance + confirmed dues/levies/donations + paid shop orders
+  + confirmed savings + other income − paid withdrawals − savings paid out. Monthly in/out table for the last 12 months.
+- **Withdrawals** — every one listed with date, purpose, who was paid, amount, **who requested it and who authorised it**,
+  and the receipt/transfer proof.
+- Flow: **Treasurer / Fin Sec requests** → **President / Administrator authorises** (never the same person who requested;
+  can't authorise more than association funds) → Treasurer marks it **paid** with the bank reference and receipt.
+  Rejections need a reason. Everything is in the audit log.
+- **Bank statement check**: the Treasurer records the closing balance from each statement. Members see whether the bank
+  and the app agree, or the difference and its explanation. The statement copy itself is executives-only.
+- **Linking the bank account directly** is possible through an open-banking provider such as Mono (paid service,
+  business sign-up required). The statement check is the free alternative; ask if you want the direct link added later.
+- New roles: **Treasurer** and **President**.
+
+**Savings scheme**
+- Treasurer / Fin Sec opens a cycle: first and last contribution months, payout date, and either a fixed monthly amount
+  or "members choose" with a minimum. Late joiners: catch up missed months / save from joining / not allowed.
+- Members join, pay by bank transfer and upload slips. Their page shows saved so far, how far behind they are,
+  target at payout, and the payout date. Cash can be recorded in person.
+- On the payout date everyone is paid exactly what they saved (confirmed payments); pending slips must be resolved first.
+
+**Archive & Library**: minutes of meetings, the constitution and photos of past outings live in *Archive & Library* (Stage 4).
+
 ## Setting up the meeting server (once)
 
-The video runs on LiveKit's free, open-source server on the same VPS, at `naces-meet.jobtins.com`.
+The video runs on LiveKit's free, open-source server on the same VPS, at e.g. `meet.example.com` (NACES uses `naces-meet.jobtins.com`).
 
 ```bash
 # 1. Install the LiveKit server
 curl -sSL https://get.livekit.io | bash
 
 # 2. Make a key and secret (copy both — they go in two places)
-echo "KEY: naces$(openssl rand -hex 6)"; echo "SECRET: $(openssl rand -hex 32)"
+echo "KEY: key$(openssl rand -hex 6)"; echo "SECRET: $(openssl rand -hex 32)"
 
 # 3. Config file
 nano /etc/livekit.yaml
@@ -129,7 +207,7 @@ chmod 600 /etc/livekit.yaml
 # 4. Run it as a service that starts on boot
 cat > /etc/systemd/system/livekit.service <<'UNIT'
 [Unit]
-Description=LiveKit meeting server (NACES)
+Description=LiveKit meeting server
 After=network.target
 [Service]
 ExecStart=/usr/local/bin/livekit-server --config /etc/livekit.yaml
@@ -144,12 +222,12 @@ systemctl daemon-reload && systemctl enable --now livekit && systemctl status li
 # 5. Firewall: video traffic (also open these in Hostinger's hPanel firewall if you use it)
 ufw allow 7881/tcp && ufw allow 50000:60000/udp
 ```
-Nginx site `/etc/nginx/sites-available/naces-meet` (then `ln -s` it into sites-enabled, `nginx -t && systemctl reload nginx`,
-and `certbot --nginx -d naces-meet.jobtins.com`):
+Nginx site `/etc/nginx/sites-available/meet` (then `ln -s` it into sites-enabled, `nginx -t && systemctl reload nginx`,
+and `certbot --nginx -d meet.example.com`):
 ```nginx
 server {
   listen 80;
-  server_name naces-meet.jobtins.com;
+  server_name meet.example.com;
   location / {
     proxy_pass http://127.0.0.1:7880;
     proxy_http_version 1.1;
@@ -160,13 +238,13 @@ server {
   }
 }
 ```
-Finally add to `/var/www/naces/.env` and `pm2 restart naces`:
+Finally add to the app's `.env` and restart it with PM2:
 ```
-LIVEKIT_URL=wss://naces-meet.jobtins.com
+LIVEKIT_URL=wss://meet.example.com
 LIVEKIT_API_KEY=the key
 LIVEKIT_API_SECRET=the secret
 ```
-Check: `curl https://naces-meet.jobtins.com` prints `OK`.
+Check: `curl https://meet.example.com` prints `OK`.
 
 ## Deploying on the Hostinger VPS
 
@@ -215,5 +293,5 @@ Updating later: `git pull && npm ci && npm run migrate && npm run build && pm2 r
 | 4 ✅ | Library — documents (constitution, minutes, reports, forms) and event photo albums |
 | 5 ✅ | Meetings — self-hosted LiveKit: board/executive and general meetings, camera, mic, chat, screen share, raise hand, host controls, attendance |
 | 6 ✅ | Shop — products with pictures, sizes and stock, cart, pay-by-slip orders, Fin Sec fulfilment |
-| 7 | Savings scheme — fixed cycle, monthly contributions, everyone's savings unlock on the cycle end date, withdrawal requests approved by Fin Sec |
+| 7 ✅ | Association account (balance visible to all, withdrawals with purpose & authoriser, bank statement checks) + Savings scheme |
 | 8 | Notifications (email/WhatsApp), profile & password reset, exports (PDF statements, Excel) |

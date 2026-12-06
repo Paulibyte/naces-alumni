@@ -281,6 +281,6 @@ export async function markOrderPaidInPerson(fd) {
       WHERE id=$2 AND status IN ('awaiting_payment','payment_review') RETURNING total`,
     [user.id, id, str(fd.get('manager_note'))]
   );
-  if (rows[0]) await audit({ query }, user.id, 'shop.order.paid_in_person', { order_id: id, total: rows[0].total, order: orderNo(id), amount: money(rows[0].total) });
+  if (rows[0]) await audit({ query }, user.id, 'shop.order.paid_in_person', { order_id: id, total: rows[0].total, amount: money(rows[0].total) });
   refresh([`/shop/orders/${id}`, `/shop/manage/orders/${id}`]);
 }

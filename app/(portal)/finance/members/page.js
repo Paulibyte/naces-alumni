@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { getAllBalances } from '@/lib/finance';
-import { money, SET_LABELS } from '@/lib/format';
+import { money } from '@/lib/format';
 
 export default async function MemberBalances({ searchParams }) {
   await requireUser(['fin_sec', 'admin']);
@@ -36,7 +36,7 @@ export default async function MemberBalances({ searchParams }) {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td><Link href={`/finance/members/${r.id}`}>{r.full_name}</Link>{r.pending > 0 && <span className="badge b-pending" style={{ marginLeft: 6 }}>{r.pending} pending</span>}</td>
-                  <td className="small">{SET_LABELS[r.alumni_set]}</td>
+                  <td className="small">{r.alumni_set || '—'}</td>
                   <td className="small">{r.phone}</td>
                   <td className="num">{money(r.charged)}</td>
                   <td className="num">{money(r.paid)}</td>

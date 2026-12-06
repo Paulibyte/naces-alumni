@@ -4,8 +4,9 @@ import { redirect } from 'next/navigation';
 import { query, withTransaction, audit } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
 import { saveImage, removeUpload, hasFile } from '@/lib/uploads';
+import { getSettings } from '@/lib/settings';
 import {
-  parseLagos, phaseOf, getElection, getResults, checkEligibility, DEFAULT_POSITIONS, fmtDateTime,
+  parseLagos, phaseOf, getElection, getResults, checkEligibility, fmtDateTime,
 } from '@/lib/elections';
 
 const EC = ['electoral', 'admin'];
@@ -72,7 +73,7 @@ export async function saveElection(_prev, fd) {
       [title, description, starts, ends, eligibility, eligibility === 'max_owing' ? maxOwing : null, liveResults, user.id]
     );
     if (fd.get('default_positions') === 'on') {
-      for (const [i, t] of DEFAULT_POSITIONS.entries()) {
+      for (const [i, t] of (await getSettings()).positions.entries()) {
         await db.query('INSERT INTO election_positions (election_id, title, sort_order) VALUES ($1,$2,$3)', [rows[0].id, t, i]);
       }
     }

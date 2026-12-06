@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { requireUser, ROLE_LABELS } from '@/lib/auth';
 import { query } from '@/lib/db';
-import { fmtDate, SET_LABELS } from '@/lib/format';
+import { getSettings } from '@/lib/settings';
+import { fmtDate } from '@/lib/format';
 import { StatusBadge } from '@/app/components/ui';
 import { setMemberRole, approveMember, rejectMember, suspendMember } from '@/app/actions/admin';
 
@@ -17,13 +18,14 @@ export default async function MembersAdmin({ searchParams }) {
     [tab]
   );
   const isAdmin = me.role === 'admin';
+  const cfg = await getSettings();
 
   return (
     <>
       <div className="page-head">
         <div>
           <h1>Members &amp; verification</h1>
-          <div className="muted">Verify new registrations against the set records. Only approved members can log in.</div>
+          <div className="muted">Verify new registrations against the association's records. Only approved members can log in.</div>
         </div>
         <div className="row-actions">
           {['pending', 'approved', 'rejected', 'suspended'].map((t) => (
@@ -37,7 +39,7 @@ export default async function MembersAdmin({ searchParams }) {
         {rows.length === 0 ? <div className="empty">No {tab} members.</div> : (
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Member</th><th>Set / department</th><th>Contact</th><th>{tab === 'pending' ? 'Registered' : 'Role'}</th><th>Action</th></tr></thead>
+              <thead><tr><th>Member</th><th>{cfg.group_label} / {cfg.dept_label}</th><th>Contact</th><th>{tab === 'pending' ? 'Registered' : 'Role'}</th><th>Action</th></tr></thead>
               <tbody>
                 {rows.map((u) => (
                   <tr key={u.id}>
@@ -46,7 +48,7 @@ export default async function MembersAdmin({ searchParams }) {
                       {u.matric_no && <div className="small muted">Matric: {u.matric_no}</div>}
                       {u.status_note && <div className="small muted">Note: {u.status_note}</div>}
                     </td>
-                    <td className="small">{SET_LABELS[u.alumni_set]}<br />{u.department}</td>
+                    <td className="small">{u.alumni_set || '—'}<br />{u.department}</td>
                     <td className="small">{u.phone}<br />{u.email}</td>
                     <td className="small">
                       {tab === 'pending' ? fmtDate(u.created_at) : (
@@ -82,7 +84,7 @@ export default async function MembersAdmin({ searchParams }) {
       </div>
       {isAdmin && (
         <p className="small muted">
-          Roles: <b>Financial Secretary</b> manages payment types, billing and confirmations, and can verify members. <b>Publicity Secretary (PRO)</b> publishes announcements and news and moderates comments. <b>Electoral Committee</b> sets up elections, adds contestants and declares results. <b>Secretary</b> manages the Library (documents and photo albums), which the PRO can also do, and schedules and hosts meetings. <b>Administrator</b> can do everything,
+          Roles: <b>Financial Secretary</b> manages payment types, billing, confirmations and the shop, and can verify members. <b>Treasurer</b> keeps the association account, requests withdrawals and runs the savings scheme (the Fin Sec can too). <b>President</b> authorises withdrawals. <b>Publicity Secretary (PRO)</b> publishes announcements and news and moderates comments. <b>Electoral Committee</b> sets up elections, adds contestants and declares results. <b>Secretary</b> manages the Library (documents and photo albums), which the PRO can also do, and schedules and hosts meetings. <b>Administrator</b> can do everything (including authorising withdrawals),
           including assigning roles and suspending members.
         </p>
       )}

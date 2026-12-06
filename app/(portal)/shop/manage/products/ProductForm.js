@@ -13,7 +13,7 @@ export default function ProductForm({ product }) {
       {state?.ok && <div className="alert ok">{state.ok}</div>}
       {product && <input type="hidden" name="id" value={product.id} />}
       <div className="grid g2" style={{ gap: 12 }}>
-        <div className="field"><label htmlFor="p_name">Name</label><input id="p_name" name="name" type="text" required defaultValue={p.name} placeholder="e.g. NACES Polo Shirt" /></div>
+        <div className="field"><label htmlFor="p_name">Name</label><input id="p_name" name="name" type="text" required defaultValue={p.name} placeholder="e.g. Association Polo Shirt" /></div>
         <div className="field"><label htmlFor="p_cat">Category (optional)</label><input id="p_cat" name="category" type="text" defaultValue={p.category || ''} placeholder="e.g. Uniforms, Souvenirs" /></div>
       </div>
       <div className="grid g3" style={{ gap: 12 }}>

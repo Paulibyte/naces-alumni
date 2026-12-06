@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
+import { getSettings } from '@/lib/settings';
 import { query } from '@/lib/db';
 import { money, fmtDate } from '@/lib/format';
 import { SHOP_MANAGERS, STATUS, orderNo, getCartCount } from '@/lib/shop';
@@ -14,6 +15,7 @@ const TABS = [
 
 export default async function ManageShop({ searchParams }) {
   const user = await requireUser(SHOP_MANAGERS);
+  const cfg = await getSettings();
   const sp = await searchParams;
   const tab = TABS.find((t) => t[0] === sp?.tab) || TABS[0];
   const { rows: orders } = await query(
@@ -53,7 +55,7 @@ export default async function ManageShop({ searchParams }) {
               <tbody>
                 {orders.map((o) => (
                   <tr key={o.id}>
-                    <td><Link href={`/shop/manage/orders/${o.id}`}><b>{orderNo(o.id)}</b></Link><div className="small muted">{o.summary}</div><div className="small muted">{fmtDate(o.created_at)} · {o.delivery === 'delivery' ? 'Delivery' : 'Pick up'}</div></td>
+                    <td><Link href={`/shop/manage/orders/${o.id}`}><b>{orderNo(o.id, cfg.order_prefix)}</b></Link><div className="small muted">{o.summary}</div><div className="small muted">{fmtDate(o.created_at)} · {o.delivery === 'delivery' ? 'Delivery' : 'Pick up'}</div></td>
                     <td>{o.full_name}</td>
                     <td className="num">{money(o.total)}</td>
                     <td><OrderStatus status={o.status} /></td>

@@ -7,7 +7,7 @@ import { RoomEvent, Track } from 'livekit-client';
 import { hostLowerHand, hostMute, hostRemove } from '@/app/actions/meetings';
 import EndMeetingButton from '@/app/(portal)/meetings/[id]/EndMeetingButton';
 
-export default function MeetingRoom({ token, serverUrl, meetingId, title, isHost, myIdentity }) {
+export default function MeetingRoom({ token, serverUrl, meetingId, title, isHost, myIdentity, orgName }) {
   const router = useRouter();
   const [error, setError] = useState(null);
   const [attempt, setAttempt] = useState(0);
@@ -21,7 +21,7 @@ export default function MeetingRoom({ token, serverUrl, meetingId, title, isHost
     <div className="meeting-shell" data-lk-theme="default">
       <div className="meeting-bar">
         <b>{title}</b>
-        <span className="small" style={{ opacity: 0.7 }}>NACES Alumni · {isHost ? 'You are a host' : 'Participant'}</span>
+        <span className="small" style={{ opacity: 0.7 }}>{orgName} · {isHost ? 'You are a host' : 'Participant'}</span>
       </div>
       {error && (
         <div className="alert error" style={{ margin: 8, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>

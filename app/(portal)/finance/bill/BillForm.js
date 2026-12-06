@@ -2,8 +2,6 @@
 import { useActionState, useState } from 'react';
 import { billMembers } from '@/app/actions/finance';
 
-const SET = { ND2005: 'ND 05', HND2008: 'HND 08', BOTH: 'ND+HND' };
-
 export default function BillForm({ types, members }) {
   const [state, action, pending] = useActionState(billMembers, null);
   const [typeId, setTypeId] = useState(types[0]?.id ? String(types[0].id) : '');
@@ -86,7 +84,7 @@ export default function BillForm({ types, members }) {
               >
                 <input type="checkbox" name="members" value={m.id} />
                 <span className="grow">{m.full_name}</span>
-                <span className="small muted">{SET[m.alumni_set]}</span>
+                <span className="small muted">{m.alumni_set}</span>
               </label>
             ))}
           </div>

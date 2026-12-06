@@ -4,9 +4,10 @@ import { requireUser } from '@/lib/auth';
 import { getMeeting, phaseOf, canSee, isHost, livekitConfig, createJoinToken, recordJoin } from '@/lib/meetings';
 import { fmtDateTime } from '@/lib/elections';
 import MeetingRoom from './MeetingRoom';
+import { getSettings } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'NACES meeting' };
+export const metadata = { title: 'Meeting' };
 
 function Notice({ title, children, back }) {
   return (
@@ -30,7 +31,7 @@ export default async function RoomPage({ params }) {
   if (phase === 'upcoming') return <Notice title={m.title} back={back}>This meeting opens at {fmtDateTime(new Date(new Date(m.starts_at) - 15 * 60000))}, 15 minutes before it starts.</Notice>;
   if (phase !== 'open') return <Notice title={m.title} back={back}>This meeting has {phase === 'cancelled' ? 'been cancelled' : 'ended'}.</Notice>;
   const cfg = livekitConfig();
-  if (!cfg) return <Notice title="Video not set up yet" back={back}>The meeting server has not been connected on the NACES server yet. Please tell the administrator.</Notice>;
+  if (!cfg) return <Notice title="Video not set up yet" back={back}>The meeting server has not been connected yet. Please tell the administrator.</Notice>;
 
   const token = await createJoinToken(user, m);
   await recordJoin(m.id, user.id);
@@ -42,6 +43,7 @@ export default async function RoomPage({ params }) {
       title={m.title}
       isHost={isHost(user, m)}
       myIdentity={`u${user.id}`}
+      orgName={(await getSettings()).org_name}
     />
   );
 }

@@ -2,7 +2,7 @@
 import { useActionState, useState } from 'react';
 import { saveElection } from '@/app/actions/elections';
 
-export default function ElectionForm({ election }) {
+export default function ElectionForm({ election, positions = [] }) {
   const [state, action, pending] = useActionState(saveElection, null);
   const v = state?.values || election || {};
   const [elig, setElig] = useState(v.eligibility || 'up_to_date');
@@ -51,7 +51,7 @@ export default function ElectionForm({ election }) {
       {!election && (
         <div className="field">
           <label style={{ fontWeight: 400 }}>
-            <input type="checkbox" name="default_positions" defaultChecked /> Start with the standard positions (President, Vice President, Secretary, Financial Secretary, Treasurer, PRO)
+            <input type="checkbox" name="default_positions" defaultChecked={positions.length > 0} /> Start with the standard positions ({positions.join(', ') || 'none set in Settings'})
           </label>
         </div>
       )}

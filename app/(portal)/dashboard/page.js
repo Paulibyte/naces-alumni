@@ -2,23 +2,28 @@ import Link from 'next/link';
 import { requireUser } from '@/lib/auth';
 import { getStanding } from '@/lib/finance';
 import { query } from '@/lib/db';
-import { money, fmtDate, SET_LABELS } from '@/lib/format';
+import { money, fmtDate } from '@/lib/format';
 import { ChargeBadge, StatusBadge } from '@/app/components/ui';
 import { getFeed, excerpt } from '@/lib/news';
 import { getOpenUnvoted, fmtDateTime } from '@/lib/elections';
 import { getOpenMeetings } from '@/lib/meetings';
+import { getBalance } from '@/lib/treasury';
+import { getSettings } from '@/lib/settings';
 
 export default async function Dashboard() {
   const user = await requireUser();
+  const s0 = await getSettings();
+  const on = s0.modules;
   const s = await getStanding(user.id);
   const { rows: recent } = await query(
     `SELECT p.*, pt.name AS type_name FROM payments p LEFT JOIN payment_types pt ON pt.id = p.payment_type_id
       WHERE p.user_id = $1 ORDER BY p.created_at DESC LIMIT 5`,
     [user.id]
   );
-  const elections = await getOpenUnvoted(user.id);
-  const meetings = await getOpenMeetings(user);
-  const latest = await getFeed(user.id, null, { limit: 4 });
+  const elections = on.elections ? await getOpenUnvoted(user.id) : [];
+  const meetings = on.meetings ? await getOpenMeetings(user) : [];
+  const account = on.treasury ? await getBalance() : null;
+  const latest = on.news ? await getFeed(user.id, null, { limit: 4 }) : [];
   const urgentUnread = latest.filter((p) => p.priority === 'urgent' && !p.is_read);
   const first = user.full_name.split(' ').slice(-1)[0];
   const standingGood = s.outstanding <= 0;
@@ -28,7 +33,7 @@ export default async function Dashboard() {
       <div className="page-head">
         <div>
           <h1>Welcome, {first}</h1>
-          <div className="muted">{SET_LABELS[user.alumni_set]} set · {user.department || 'FEDPONEK'}</div>
+          <div className="muted">{[user.alumni_set, user.department].filter(Boolean).join(' · ') || s0.org_name}</div>
         </div>
         <Link href="/pay" className="btn">Make a payment</Link>
       </div>
@@ -144,7 +149,13 @@ export default async function Dashboard() {
         </div>
       </div>
 
-      <div className="card">
+      {account && <Link href="/treasury" className="card account-strip">
+        <span>Association account balance</span>
+        <b>{money(account.balance)}</b>
+        <span className="small muted">Funds {money(account.associationFunds)} · Members&apos; savings {money(account.savingsHeld)} · See withdrawals →</span>
+      </Link>}
+
+      {on.news && <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
           <h2>Latest announcements &amp; news</h2>
           <Link href="/news" className="small">See all →</Link>
@@ -169,7 +180,7 @@ export default async function Dashboard() {
             </tbody>
           </table>
         )}
-      </div>
+      </div>}
 
       <div className="card">
         <h2>Full statement of charges</h2>

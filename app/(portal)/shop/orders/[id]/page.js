@@ -7,9 +7,11 @@ import { cancelMyOrder } from '@/app/actions/shop';
 import { OrderStatus, OrderSteps } from '../../ui';
 import OrderItems from '../../OrderItems';
 import PayOrderForm from './PayOrderForm';
+import { getSettings } from '@/lib/settings';
 
 export default async function MyOrder({ params, searchParams }) {
   const user = await requireUser();
+  const cfg = await getSettings();
   const sp = await searchParams;
   const o = await getOrder(Number((await params).id));
   if (!o || o.user_id !== user.id) notFound();
@@ -18,7 +20,7 @@ export default async function MyOrder({ params, searchParams }) {
       <div className="small"><Link href="/shop/orders">← My orders</Link></div>
       <div className="page-head">
         <div>
-          <h1>Order {orderNo(o.id)}</h1>
+          <h1>Order {orderNo(o.id, cfg.order_prefix)}</h1>
           <div className="muted small">Placed {fmtDate(o.created_at)} · {o.delivery === 'delivery' ? 'Delivery' : 'Pick up'}</div>
         </div>
         <OrderStatus status={o.status} />
@@ -32,11 +34,11 @@ export default async function MyOrder({ params, searchParams }) {
         <div className="card">
           <h2>Pay {money(o.total)}</h2>
           <div className="grid g3" style={{ gap: 8, marginBottom: 14, background: 'var(--gold-soft)', padding: 12, borderRadius: 8 }}>
-            <div><div className="small muted">Bank</div><b>{process.env.NEXT_PUBLIC_BANK_NAME}</b></div>
-            <div><div className="small muted">Account name</div><b>{process.env.NEXT_PUBLIC_ACCOUNT_NAME}</b></div>
-            <div><div className="small muted">Account number</div><b style={{ fontSize: '1.15rem' }}>{process.env.NEXT_PUBLIC_ACCOUNT_NUMBER}</b></div>
+            <div><div className="small muted">Bank</div><b>{cfg.bank_name}</b></div>
+            <div><div className="small muted">Account name</div><b>{cfg.account_name}</b></div>
+            <div><div className="small muted">Account number</div><b style={{ fontSize: '1.15rem' }}>{cfg.account_number}</b></div>
           </div>
-          <p className="small">Use <b>{orderNo(o.id)}</b> as the transfer narration if your bank allows it.</p>
+          <p className="small">Use <b>{orderNo(o.id, cfg.order_prefix)}</b> as the transfer narration if your bank allows it.</p>
           <PayOrderForm orderId={o.id} />
           <form action={cancelMyOrder} style={{ marginTop: 14 }}>
             <input type="hidden" name="order_id" value={o.id} />

@@ -1,10 +1,12 @@
+import { BrandMark } from './Brand';
+
 // Small shared server-renderable pieces
-export function AuthHead({ subtitle }) {
+export function AuthHead({ brand, subtitle }) {
   return (
     <div className="auth-head">
-      <div className="brand-badge">NACES</div>
-      <h1>NACES Alumni</h1>
-      <p>ND 2005 &amp; HND 2008 Sets · Federal Polytechnic Nekede, Owerri</p>
+      <BrandMark brand={brand} />
+      <h1>{brand.org_name}</h1>
+      {brand.tagline && <p>{brand.tagline}</p>}
       {subtitle && <p style={{ marginTop: 10, color: 'var(--ink)' }}>{subtitle}</p>}
     </div>
   );
