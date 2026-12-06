@@ -10,9 +10,10 @@ import { getOpenMeetings } from '@/lib/meetings';
 import { getBalance } from '@/lib/treasury';
 import { getSettings } from '@/lib/settings';
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }) {
   const user = await requireUser();
   const s0 = await getSettings();
+  const sp = await searchParams;
   const on = s0.modules;
   const s = await getStanding(user.id);
   const { rows: recent } = await query(
@@ -38,6 +39,7 @@ export default async function Dashboard() {
         <Link href="/pay" className="btn">Make a payment</Link>
       </div>
 
+      {sp?.password === 'changed' && <div className="alert ok">Your new password is saved. Use it next time you log in.</div>}
       {meetings.map((m) => (
         <Link key={`m${m.id}`} href={`/meeting/${m.id}`} className="notice-strip vote">
           Meeting open: {m.title} ({fmtDateTime(m.starts_at)}). Join now →

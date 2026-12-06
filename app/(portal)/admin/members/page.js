@@ -5,6 +5,8 @@ import { getSettings } from '@/lib/settings';
 import { fmtDate } from '@/lib/format';
 import { StatusBadge } from '@/app/components/ui';
 import { setMemberRole, approveMember, rejectMember, suspendMember } from '@/app/actions/admin';
+import { headers } from 'next/headers';
+import ResetPassword from './ResetPassword';
 
 export default async function MembersAdmin({ searchParams }) {
   const me = await requireUser(['admin', 'fin_sec']);
@@ -19,6 +21,8 @@ export default async function MembersAdmin({ searchParams }) {
   );
   const isAdmin = me.role === 'admin';
   const cfg = await getSettings();
+  const h = await headers();
+  const siteUrl = `${h.get('x-forwarded-proto') || 'https'}://${h.get('host')}`;
 
   return (
     <>
@@ -28,6 +32,7 @@ export default async function MembersAdmin({ searchParams }) {
           <div className="muted">Verify new registrations against the association's records. Only approved members can log in.</div>
         </div>
         <div className="row-actions">
+          {isAdmin && <Link href="/admin/members/new" className="btn sm">+ Add members</Link>}
           {['pending', 'approved', 'rejected', 'suspended'].map((t) => (
             <Link key={t} href={`/admin/members?tab=${t}`} className={`btn sm ${tab === t ? '' : 'secondary'}`}>
               {t[0].toUpperCase() + t.slice(1)} ({count[t] || 0})
@@ -47,6 +52,7 @@ export default async function MembersAdmin({ searchParams }) {
                       <b>{u.full_name}</b>
                       {u.matric_no && <div className="small muted">Matric: {u.matric_no}</div>}
                       {u.status_note && <div className="small muted">Note: {u.status_note}</div>}
+                      {u.created_by && <div className="small muted">Added by an administrator{u.must_change_password ? ' · hasn\u2019t logged in yet' : ''}</div>}
                     </td>
                     <td className="small">{u.alumni_set || '—'}<br />{u.department}</td>
                     <td className="small">{u.phone}<br />{u.email}</td>
@@ -73,6 +79,9 @@ export default async function MembersAdmin({ searchParams }) {
                           {tab === 'pending' && <button className="btn sm danger" formAction={rejectMember}>Reject</button>}
                           {tab === 'approved' && isAdmin && <><input type="text" name="note" placeholder="Reason" style={{ width: 130 }} /><button className="btn sm danger" formAction={suspendMember}>Suspend</button></>}
                         </form>
+                      )}
+                      {isAdmin && u.id !== me.id && tab === 'approved' && (
+                        <div style={{ marginTop: 6 }}><ResetPassword memberId={u.id} name={u.full_name} orgName={cfg.org_name} siteUrl={siteUrl} /></div>
                       )}
                     </td>
                   </tr>

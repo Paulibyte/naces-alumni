@@ -48,7 +48,7 @@ export async function registerAction(_prev, formData) {
 export async function loginAction(_prev, formData) {
   const email = clean(formData.get('email')).toLowerCase();
   const password = formData.get('password') || '';
-  const { rows } = await query('SELECT id, password_hash, status, status_note FROM users WHERE lower(email) = $1', [
+  const { rows } = await query('SELECT id, password_hash, status, status_note, must_change_password FROM users WHERE lower(email) = $1', [
     email,
   ]);
   const user = rows[0];
@@ -61,7 +61,7 @@ export async function loginAction(_prev, formData) {
   if (user.status === 'suspended') return { error: 'Your account is suspended. Please contact the executives.', email };
 
   await createSession(user.id);
-  redirect('/dashboard');
+  redirect(user.must_change_password ? '/account/password?first=1' : '/dashboard');
 }
 
 export async function logoutAction() {

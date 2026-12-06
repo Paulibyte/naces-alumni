@@ -251,3 +251,10 @@ details > summary { cursor: pointer; }
 .ios-share { display: inline-block; vertical-align: -3px; color: #0a84ff; }
 .side-foot .install-link { display: block; margin-top: 10px; background: none; border: none; color: #fff; opacity: 0.85; padding: 0; cursor: pointer; font: inherit; font-size: 0.85rem; }
 @media (max-width: 520px) { .install-banner { flex-wrap: wrap; } .install-actions { width: 100%; justify-content: flex-end; } }
+
+/* Generated logins */
+.cred-box { background: var(--gold-soft); border: 1px solid #efdcae; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+.cred-table td, .cred-table th { padding: 4px 8px 4px 0; border: none; }
+.cred-pass { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.05rem; background: #fff; border: 1px dashed #d8b862; border-radius: 6px; padding: 2px 8px; letter-spacing: 0.04em; user-select: all; }
+.side-foot a.install-link { color: #fff; }
+.side-foot a.install-link:hover { text-decoration: none; opacity: 1; }

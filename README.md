@@ -19,6 +19,17 @@ Everything group-specific is a setting — no code changes or rebuilds:
 | **Modules** | Switch News, Elections, Meetings, Archive & Library, Shop, Savings or the Association account on/off. Members, dues and verification are always on. Data is kept when a module is off. |
 | **Elections** | The standard list of positions added to each new election |
 
+## Adding members and passwords (Administrator)
+
+- **Members & verification → + Add members**: create a member yourself (approved straight away) or **import many from a CSV**
+  (columns: Name, Email, Phone, Set/Group, Department, ID number — only Name and Email required).
+- A password like `t8vM-H2rf-Hep` is generated for each and shown **once**, with **Copy message** and **Send on WhatsApp**
+  buttons; CSV imports offer **Download logins (CSV)**. Passwords are stored only as secure hashes.
+- **Reset password** (Approved tab) makes a new password for a member who forgot theirs and signs them out everywhere.
+- Anyone given a generated password must choose their own at first login before using the app.
+  Everyone can change their password from **Change password** at the bottom of the menu.
+- Administrator locked out? On the server: `npm run reset-password -- admin@example.com` prints a temporary password.
+
 ## Install as an app (PWA)
 
 Members can install the portal on their phone or computer like a normal app — no app store needed:
