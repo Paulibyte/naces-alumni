@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { logoutAction } from '@/app/actions/auth';
 
-export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, unreadNews, openElections, openMeetings, children }) {
+export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, unreadNews, openElections, openMeetings, shopToReview, children }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
   const fin = user.role === 'fin_sec' || user.role === 'admin';
@@ -48,6 +48,7 @@ export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, u
           <L href="/elections" count={openElections}>Elections</L>
           <L href="/meetings" count={openMeetings}>Meetings</L>
           <L href="/library">Library</L>
+          <L href="/shop">Shop</L>
           {electoral && <L href="/elections/manage">Manage elections</L>}
 
           {fin && (
@@ -58,6 +59,7 @@ export default function Shell({ user, roleLabel, pendingSlips, pendingMembers, u
               <L href="/finance/bill">Bill members</L>
               <L href="/finance/types">Payment types</L>
               <L href="/finance/members">Member balances</L>
+              <L href="/shop/manage" count={shopToReview}>Shop orders</L>
             </>
           )}
           {fin && (

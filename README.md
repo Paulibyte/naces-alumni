@@ -83,6 +83,20 @@ records, so voiding a charge or undoing a confirmation keeps the books correct. 
 - Camera and microphone only work over **HTTPS**, so the app must be on its domain (naces.jobtins.com).
   See *Setting up the meeting server* below.
 
+## Stage 6 — Shop
+
+- The **Financial Secretary** and **Administrator** manage the shop (*Shop orders* in the Finance menu).
+- **Products**: name, category, price, up to 6 pictures (resized automatically), optional choices such as
+  sizes ("S, M, L, XL"), and stock — or leave stock blank for made-to-order items. Hide a product to take it off the shop.
+- **Members**: browse, pick a size and quantity, add to cart, check out (pick up or delivery), then pay by bank
+  transfer and upload the slip on the order page. Order numbers look like `NACES-00012`.
+- **Stock is held** the moment an order is placed, so items can't be oversold; it is returned if the order is cancelled.
+  A member can cancel their own order before paying.
+- **Fin Sec flow**: confirm or reject the slip (with a reason the member sees) → mark ready for pickup / out for delivery
+  → mark completed. Cash payments can be marked "paid in person". Paid orders that are cancelled need refunding outside the app.
+- Prices are copied into each order, so changing a price later never changes past orders.
+- Shop money is kept separate from dues and levies.
+
 ## Setting up the meeting server (once)
 
 The video runs on LiveKit's free, open-source server on the same VPS, at `naces-meet.jobtins.com`.
@@ -200,6 +214,6 @@ Updating later: `git pull && npm ci && npm run migrate && npm run build && pm2 r
 | 3 ✅ | Elections — Electoral Committee, positions & contestants, secret ballot, eligibility per election, declared winners |
 | 4 ✅ | Library — documents (constitution, minutes, reports, forms) and event photo albums |
 | 5 ✅ | Meetings — self-hosted LiveKit: board/executive and general meetings, camera, mic, chat, screen share, raise hand, host controls, attendance |
-| 6 | Shop — items, orders, pay-by-slip using the same confirmation flow |
+| 6 ✅ | Shop — products with pictures, sizes and stock, cart, pay-by-slip orders, Fin Sec fulfilment |
 | 7 | Savings scheme — fixed cycle, monthly contributions, everyone's savings unlock on the cycle end date, withdrawal requests approved by Fin Sec |
 | 8 | Notifications (email/WhatsApp), profile & password reset, exports (PDF statements, Excel) |
