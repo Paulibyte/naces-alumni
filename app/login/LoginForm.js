@@ -10,8 +10,9 @@ export default function LoginForm({ helpContact }) {
         {state?.error && <div className="alert error">{state.error}</div>}
         <form action={action}>
           <div className="field">
-            <label htmlFor="email">Email</label>
-            <input id="email" name="email" type="email" required defaultValue={state?.email} autoComplete="email" />
+            <label htmlFor="email">Email, phone number or full name</label>
+            <input id="email" name="email" type="text" required defaultValue={state?.email} autoComplete="username"
+              autoCapitalize="none" spellCheck={false} placeholder="e.g. Okafor Chidi or chidi@gmail.com" />
           </div>
           <div className="field">
             <label htmlFor="password">Password</label>

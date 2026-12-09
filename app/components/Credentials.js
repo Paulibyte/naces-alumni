@@ -13,8 +13,10 @@ export default function Credentials({ c, orgName, siteUrl, title = 'Account read
   const [copied, setCopied] = useState(false);
   const message =
     `Hello ${c.name.split(' ').slice(-1)[0]}, your ${orgName} portal account is ready.\n\n` +
-    `Website: ${siteUrl}\nEmail: ${c.email}\nPassword: ${c.password}\n\n` +
-    `You will be asked to choose your own password when you log in.`;
+    `Website: ${siteUrl}\n` +
+    (c.email ? `Log in with: ${c.email} (or your full name)\n` : `Log in with your name: ${c.name}\n`) +
+    `Password: ${c.password}\n\n` +
+    `You will be asked to choose your own password and complete your profile when you log in.`;
   const copy = async () => {
     try { await navigator.clipboard.writeText(message); setCopied(true); setTimeout(() => setCopied(false), 2500); } catch { /* ignore */ }
   };
@@ -23,7 +25,7 @@ export default function Credentials({ c, orgName, siteUrl, title = 'Account read
     <div className="cred-box">
       <div style={{ fontWeight: 700, marginBottom: 6 }}>{title}: {c.name}</div>
       <table className="cred-table"><tbody>
-        <tr><td>Email</td><td><b>{c.email}</b></td></tr>
+        <tr><td>Logs in with</td><td><b>{c.email || c.name}</b>{c.email ? <span className="muted"> or their name</span> : <span className="muted"> (their name — no email)</span>}</td></tr>
         <tr><td>Password</td><td><code className="cred-pass">{c.password}</code></td></tr>
       </tbody></table>
       <p className="small muted" style={{ margin: '6px 0 10px' }}>{note || 'Shown only now — it is not stored anywhere readable. Send it to the member privately. They will choose their own password at first login.'}</p>

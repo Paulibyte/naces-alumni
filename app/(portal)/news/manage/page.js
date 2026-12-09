@@ -10,7 +10,10 @@ export default async function ManagePosts({ searchParams }) {
   const { rows: posts } = await query(
     `SELECT p.*, u.full_name AS author,
             (SELECT COUNT(*) FROM post_reads r JOIN users m ON m.id = r.user_id AND m.status='approved' WHERE r.post_id = p.id)::int AS reads,
-            (SELECT COUNT(*) FROM post_comments c WHERE c.post_id = p.id)::int AS comments
+            (SELECT COUNT(*) FROM post_comments c WHERE c.post_id = p.id)::int AS comments,
+            (SELECT COUNT(*) FROM post_likes l WHERE l.post_id = p.id)::int AS likes,
+            (SELECT COUNT(*) FROM post_reviews v WHERE v.post_id = p.id)::int AS reviews,
+            (SELECT ROUND(AVG(rating)::numeric, 1)::float FROM post_reviews v WHERE v.post_id = p.id) AS avg_rating
        FROM posts p LEFT JOIN users u ON u.id = p.author_id
       ORDER BY (p.status = 'draft') DESC, p.pinned DESC, COALESCE(p.published_at, p.created_at) DESC`
   );
@@ -21,7 +24,7 @@ export default async function ManagePosts({ searchParams }) {
       <div className="page-head">
         <div>
           <h1>Manage posts</h1>
-          <div className="muted">Drafts, published posts, and how many members have opened each one.</div>
+          <div className="muted">Drafts, published posts, how many members have opened each one, and how they responded.</div>
         </div>
         <Link href="/news/new" className="btn">New post</Link>
       </div>
@@ -31,7 +34,7 @@ export default async function ManagePosts({ searchParams }) {
         {posts.length === 0 ? <div className="empty">No posts yet. <Link href="/news/new">Write the first one</Link></div> : (
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Post</th><th>Status</th><th>Seen by</th><th>Actions</th></tr></thead>
+              <thead><tr><th>Post</th><th>Status</th><th>Seen by</th><th>Feedback</th><th>Actions</th></tr></thead>
               <tbody>
                 {posts.map((p) => (
                   <tr key={p.id}>
@@ -48,7 +51,14 @@ export default async function ManagePosts({ searchParams }) {
                     </td>
                     <td className="small">
                       {p.status === 'published' ? `${p.reads} of ${members}` : '—'}
-                      {p.comments > 0 && <div className="muted">{p.comments} comments</div>}
+                    </td>
+                    <td className="small">
+                      {p.status === 'published' ? (
+                        <>
+                          <div>{p.likes} like{p.likes === 1 ? '' : 's'} · {p.comments} comment{p.comments === 1 ? '' : 's'}</div>
+                          <div className="muted">{p.reviews > 0 ? `★ ${p.avg_rating.toFixed(1)} from ${p.reviews} rating${p.reviews === 1 ? '' : 's'}` : 'No ratings yet'}</div>
+                        </>
+                      ) : '—'}
                     </td>
                     <td>
                       <form className="row-actions">

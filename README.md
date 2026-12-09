@@ -21,8 +21,19 @@ Everything group-specific is a setting — no code changes or rebuilds:
 
 ## Adding members and passwords (Administrator)
 
-- **Members & verification → + Add members**: create a member yourself (approved straight away) or **import many from a CSV**
-  (columns: Name, Email, Phone, Set/Group, Department, ID number — only Name and Email required).
+- **Members & verification → + Add members**: create a member yourself (approved straight away) or **import a list
+  with each member's debts** from **Excel (.xlsx) or CSV**. Email is optional everywhere.
+- The import reads sheets as associations keep them: title rows, a **NAMES** header, amount columns (AMOUNT I/II/III,
+  debt, dues, levy, arrears), a **TOTAL** column (used as a check), a **CREDIT** column (paid ahead), the TOTAL CASH row,
+  and a second list further down with its own header. It previews everything first (nothing saved), reads the
+  "as of" date from the title, lets you name each amount column and pick its payment type (*Arrears brought forward*),
+  and matches members already on the portal by email, phone or name. Re-importing never doubles a balance.
+- Imported debts become charges dated to the as-of date; opening credit is recorded with method *opening_balance*
+  and is **not** counted as income in the association account.
+- Members log in with **email, phone or full name** (any word order/case). Failed logins are throttled
+  (8 per login / 40 per IP per 15 minutes). Admin-added members must choose a password and then **complete their
+  profile** (phone, set, optional email). *Profile not completed* filter on the Approved tab shows who hasn't yet.
+- v1.4 adds migration `011_member_import_balances.sql` and the `exceljs` package — run `npm install` and `npm run migrate`.
 - A password like `t8vM-H2rf-Hep` is generated for each and shown **once**, with **Copy message** and **Send on WhatsApp**
   buttons; CSV imports offer **Download logins (CSV)**. Passwords are stored only as secure hashes.
 - **Reset password** (Approved tab) makes a new password for a member who forgot theirs and signs them out everywhere.
@@ -97,8 +108,11 @@ Updating every group later: in each folder, `git pull && npm ci && npm run migra
   an optional "remove from feed after" date, and comments on/off per post
 - Save as draft first, publish when ready; unpublish, edit or delete later
 - Members see an unread count in the menu, "New" badges, and the latest posts on their dashboard
-- Members can comment and delete their own comments; the PRO/Admin can remove any comment
-- *Manage posts* shows how many members have opened each post (e.g. "34 of 52")
+- Members can **like** posts, give a **1–5 star rating with an optional review** (one per member, editable),
+  **comment**, **reply** to comments (threaded one level), like comments, and edit or delete their own
+- The PRO/Admin can remove any comment or review (review removals are audit-logged), and can switch ratings off per post
+- *Manage posts* shows how many members have opened each post (e.g. "34 of 52"), plus likes, comments and average rating
+- v1.3 adds migration `010_post_feedback.sql` — run `npm run migrate` after pulling
 
 ### How balances are worked out
 Confirmed dues payments are applied oldest-first: first to the items the member ticked, then to their oldest unpaid

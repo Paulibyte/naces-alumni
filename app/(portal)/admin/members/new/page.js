@@ -21,11 +21,11 @@ export default async function AddMembers() {
       <div className="page-head">
         <div>
           <h1>Add members</h1>
-          <div className="muted">Create accounts for members yourself — they are approved straight away. A password is generated for each one, shown once for you to send privately. Members choose their own password the first time they log in.</div>
+          <div className="muted">Create accounts for members yourself — they are approved straight away. Email is optional — members without one log in with their name. A password is generated for each one, shown once for you to send privately. At first login members choose their own password and complete their profile.</div>
         </div>
       </div>
       <div className="card"><h2>Add one member</h2><AddMemberForm cfg={cfg} /></div>
-      <div className="card"><h2>Import many members (CSV)</h2><ImportForm cfg={cfg} /></div>
+      <div className="card"><h2>Import members with their balances (Excel or CSV)</h2><ImportForm cfg={cfg} /></div>
     </div>
   );
 }

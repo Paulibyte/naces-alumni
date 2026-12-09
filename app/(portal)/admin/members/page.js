@@ -14,10 +14,17 @@ export default async function MembersAdmin({ searchParams }) {
   const tab = sp?.tab || 'pending';
   const { rows: counts } = await query(`SELECT status, COUNT(*)::int AS n FROM users GROUP BY status`);
   const count = Object.fromEntries(counts.map((c) => [c.status, c.n]));
+  const setup = tab === 'approved' && sp?.setup === 'pending';
+  const q = String(sp?.q || '').trim().slice(0, 80);
   const { rows } = await query(
     `SELECT u.*, a.full_name AS approver FROM users u LEFT JOIN users a ON a.id = u.approved_by
-      WHERE u.status = $1 ORDER BY ${tab === 'pending' ? 'u.created_at' : 'u.full_name'}`,
-    [tab]
+      WHERE u.status = $1 ${setup ? 'AND u.profile_completed_at IS NULL' : ''}
+        AND ($2 = '' OR u.full_name ILIKE '%' || $2 || '%' OR u.email ILIKE '%' || $2 || '%' OR u.phone ILIKE '%' || $2 || '%')
+      ORDER BY ${tab === 'pending' ? 'u.created_at' : 'u.full_name'}`,
+    [tab, q]
+  );
+  const { rows: [{ n: notSetUp }] } = await query(
+    `SELECT COUNT(*)::int AS n FROM users WHERE status = 'approved' AND profile_completed_at IS NULL`
   );
   const isAdmin = me.role === 'admin';
   const cfg = await getSettings();
@@ -40,8 +47,19 @@ export default async function MembersAdmin({ searchParams }) {
           ))}
         </div>
       </div>
+      <form className="row-actions" style={{ marginBottom: 12 }}>
+        <input type="hidden" name="tab" value={tab} />
+        {setup && <input type="hidden" name="setup" value="pending" />}
+        <input type="search" name="q" defaultValue={q} placeholder="Search name, email or phone" style={{ maxWidth: 280 }} />
+        <button className="btn secondary sm">Search</button>
+        {tab === 'approved' && notSetUp > 0 && (
+          <Link href={setup ? '/admin/members?tab=approved' : '/admin/members?tab=approved&setup=pending'} className={`chip ${setup ? 'on' : ''}`}>
+            Profile not completed ({notSetUp})
+          </Link>
+        )}
+      </form>
       <div className="card">
-        {rows.length === 0 ? <div className="empty">No {tab} members.</div> : (
+        {rows.length === 0 ? <div className="empty">No {setup ? 'members waiting to complete their profile' : `${tab} members`}{q ? ` matching “${q}”` : ''}.</div> : (
           <div className="table-wrap">
             <table>
               <thead><tr><th>Member</th><th>{cfg.group_label} / {cfg.dept_label}</th><th>Contact</th><th>{tab === 'pending' ? 'Registered' : 'Role'}</th><th>Action</th></tr></thead>
@@ -52,10 +70,13 @@ export default async function MembersAdmin({ searchParams }) {
                       <b>{u.full_name}</b>
                       {u.matric_no && <div className="small muted">Matric: {u.matric_no}</div>}
                       {u.status_note && <div className="small muted">Note: {u.status_note}</div>}
-                      {u.created_by && <div className="small muted">Added by an administrator{u.must_change_password ? ' · hasn\u2019t logged in yet' : ''}</div>}
+                      {u.created_by && <div className="small muted">Added by an administrator{u.import_id ? ' (imported)' : ''}</div>}
+                      {u.status === 'approved' && !u.profile_completed_at && (
+                        <span className="badge b-pending">{u.last_login_at ? 'Profile not completed' : 'Hasn\u2019t logged in yet'}</span>
+                      )}
                     </td>
                     <td className="small">{u.alumni_set || '—'}<br />{u.department}</td>
-                    <td className="small">{u.phone}<br />{u.email}</td>
+                    <td className="small">{u.phone || <span className="muted">no phone</span>}<br />{u.email || <span className="muted">no email</span>}</td>
                     <td className="small">
                       {tab === 'pending' ? fmtDate(u.created_at) : (
                         isAdmin && u.id !== me.id ? (

@@ -14,11 +14,12 @@ export default async function FinanceOverview() {
        COALESCE(SUM(amount) FILTER (WHERE status='confirmed' AND purpose='voluntary'),0) AS voluntary,
        COALESCE(SUM(amount) FILTER (WHERE status='pending'),0) AS pending_amt,
        COUNT(*) FILTER (WHERE status='pending')::int AS pending_n
-     FROM payments`
+     FROM payments WHERE method <> 'opening_balance'`
   );
   const { rows: byType } = await query(
     `SELECT pt.name, SUM(a.amount) AS total
        FROM payment_allocations a JOIN charges c ON c.id=a.charge_id JOIN payment_types pt ON pt.id=c.payment_type_id
+       JOIN payments p ON p.id=a.payment_id WHERE p.method <> 'opening_balance'
       GROUP BY pt.name
      UNION ALL
      SELECT pt.name, SUM(p.amount) FROM payments p JOIN payment_types pt ON pt.id=p.payment_type_id

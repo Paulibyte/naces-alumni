@@ -40,6 +40,7 @@ export default async function Dashboard({ searchParams }) {
       </div>
 
       {sp?.password === 'changed' && <div className="alert ok">Your new password is saved. Use it next time you log in.</div>}
+      {sp?.profile === 'done' && <div className="alert ok">Thank you — your profile is complete. Below is your financial standing with the association.</div>}
       {meetings.map((m) => (
         <Link key={`m${m.id}`} href={`/meeting/${m.id}`} className="notice-strip vote">
           Meeting open: {m.title} ({fmtDateTime(m.starts_at)}). Join now →

@@ -88,6 +88,7 @@ export default function Shell({ brand, modules: on, user, roleLabel, pendingSlip
             <form action={logoutAction}>
               <button type="submit">Log out</button>
             </form>
+            <Link href="/account/profile" className="install-link" style={{ padding: 0 }}>👤 My profile</Link>
             <Link href="/account/password" className="install-link" style={{ padding: 0 }}>🔑 Change password</Link>
             <button type="button" className="install-link" onClick={() => window.dispatchEvent(new Event('show-install'))}>📲 Install app</button>
           </div>

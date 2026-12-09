@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { requireUser, isPublisher } from '@/lib/auth';
 import { getFeed, excerpt } from '@/lib/news';
 import { fmtDate } from '@/lib/format';
+import { Heart, Stars } from './[id]/Feedback';
 
 export default async function NewsFeed({ searchParams }) {
   const user = await requireUser();
@@ -55,9 +56,13 @@ export default async function NewsFeed({ searchParams }) {
               </div>
               <h2 className="post-title">{p.title}</h2>
               <p className="muted" style={{ margin: '4px 0 8px' }}>{excerpt(p.body)}</p>
-              <div className="small muted">
-                {p.author} · {fmtDate(p.published_at)}
-                {p.comments > 0 && ` · ${p.comments} comment${p.comments === 1 ? '' : 's'}`}
+              <div className="small muted post-foot">
+                <span>{p.author} · {fmtDate(p.published_at)}</span>
+                <span className="post-stats">
+                  {p.likes > 0 && <span className={p.liked ? 'liked' : ''} title={p.liked ? 'You liked this' : 'Likes'}><Heart filled={p.liked} size={13} /> {p.likes}</span>}
+                  {p.reviews > 0 && <span title={`${p.reviews} rating${p.reviews === 1 ? '' : 's'}`}><Stars value={p.avg_rating} size={12} /> {p.avg_rating.toFixed(1)}</span>}
+                  {p.comments > 0 && <span>{p.comments} comment{p.comments === 1 ? '' : 's'}</span>}
+                </span>
               </div>
             </div>
           </Link>

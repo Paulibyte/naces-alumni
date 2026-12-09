@@ -64,6 +64,7 @@ export default function PostForm({ post }) {
           <label>&nbsp;</label>
           <label style={{ fontWeight: 400 }}><input type="checkbox" name="pinned" defaultChecked={!!v.pinned} /> Pin to top</label>
           <label style={{ fontWeight: 400 }}><input type="checkbox" name="allow_comments" defaultChecked={v.allow_comments ?? true} /> Allow comments</label>
+          <label style={{ fontWeight: 400 }}><input type="checkbox" name="allow_reviews" defaultChecked={v.allow_reviews ?? true} /> Allow ratings &amp; reviews</label>
         </div>
       </div>
 
