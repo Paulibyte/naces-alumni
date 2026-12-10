@@ -307,3 +307,46 @@ button.chip { cursor: pointer; font: inherit; font-size: 0.85rem; }
 tr.row-off td { opacity: 0.6; }
 .readonly-field { padding: 9px 12px; background: #f4f5f7; border: 1px solid var(--line); border-radius: 8px; font-weight: 600; }
 .import-review td input { padding: 7px 10px; border: 1px solid #cfd4da; border-radius: 8px; font: inherit; background: #fff; }
+
+/* ---- Members directory ---- */
+.avatar { border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; background: #eef0f2; }
+.avatar-initials { background: var(--green); color: #fff; font-weight: 700; letter-spacing: .5px; }
+.member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.member-card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 12px; text-align: center; color: var(--ink); text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: box-shadow .15s, transform .15s; }
+.member-card:hover { box-shadow: 0 4px 14px rgba(0,0,0,.08); transform: translateY(-1px); }
+.member-card .avatar { margin-bottom: 8px; }
+.mc-name { font-weight: 700; line-height: 1.25; }
+.spotlight { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; border-left: 4px solid var(--gold); }
+.spot-label { color: var(--gold); font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .6px; }
+.profile-head { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.profile-head .avatar { border: 4px solid #fff; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+.bio-text { white-space: pre-line; line-height: 1.6; }
+.photo-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.photo-strip figure { margin: 0; }
+.photo-strip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+.photo-strip figcaption { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+.detail-list { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
+.detail-list dt { color: var(--muted); }
+.detail-list dd { margin: 0; font-weight: 600; }
+@media (max-width: 520px) { .member-grid { grid-template-columns: repeat(2, 1fr); } .profile-head { justify-content: center; text-align: center; } }
+fieldset.privacy { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; margin: 4px 0 14px; display: grid; gap: 6px; }
+fieldset.privacy legend { font-weight: 700; padding: 0 6px; }
+fieldset.privacy label { font-weight: 400; }
+
+/* ---- Executives ---- */
+.exco-body { margin: 6px 0 12px; }
+.exco-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.exco-card { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--gold); border-radius: 12px; padding: 18px 14px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.exco-card .exco-photo { margin-bottom: 8px; }
+.exco-card .avatar { border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.exco-title { color: var(--gold); font-weight: 700; font-size: .82rem; text-transform: uppercase; letter-spacing: .5px; }
+.exco-name { font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; line-height: 1.25; }
+.exco-contact { display: flex; gap: 8px; margin-top: 6px; }
+.exco-contact a { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: .95rem; }
+.exco-message { display: flex; gap: 14px; align-items: flex-start; border-left: 4px solid var(--green); }
+.exco-banner { border-left: 4px solid var(--gold); }
+.exco-banner.past { border-left-color: #9aa3ae; }
+.past-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.past-row { display: flex; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); text-decoration: none; }
+.past-row:hover { background: #f8f9fa; }
+@media (max-width: 520px) { .exco-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .exco-card .avatar { width: 88px !important; height: 88px !important; font-size: 32px !important; } }

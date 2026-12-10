@@ -41,6 +41,30 @@ Everything group-specific is a setting — no code changes or rebuilds:
   Everyone can change their password from **Change password** at the bottom of the menu.
 - Administrator locked out? On the server: `npm run reset-password -- admin@example.com` prints a temporary password.
 
+## Members directory (v1.5)
+
+- **Members** (menu): every approved member with photo (or initials), set, occupation and town; search by name, job or town,
+  filter by set or "With photos". Each member has a profile page with biography, details and up to 6 captioned photos.
+- **Members → Add my photo & bio** (`/members/edit`): profile photo (re-encoded, EXIF/GPS removed, 320px thumbnail),
+  occupation, location, biography (3,000 chars), and privacy switches — phone/email hidden unless the member shows them,
+  and a switch to leave the directory entirely. The dashboard reminds members who have no photo or biography.
+- **Member spotlight**: the PRO/Admin features a member (note + optional end date) on every dashboard and the top of the
+  directory; PRO/Admin can remove unsuitable photos/biographies (audit-logged).
+- Photos are only served to signed-in members. The directory can be switched off in Settings → Modules.
+- v1.5 adds migration `012_member_directory.sql` — run `npm run migrate` after pulling (no new packages).
+
+## Executives page (v1.6)
+
+- **Executives** (menu): current officers grouped by body (Executive Council first, then e.g. Board of Trustees),
+  with photo, position, set, term, and call/WhatsApp/email buttons; the President's message on top; **Past executives** by term.
+  Each officer has a profile page (`/executives/[id]`) with position, term, message, biography, details and photos —
+  shown even if the officer hid themselves from the members directory.
+- **Manage executives** (Admin, Secretary): add/edit officers (position suggestions, group, term dates, message,
+  show-contact switch), automatic office ordering with ↑/↓, End term / Make current again, delete, and
+  **Fill from election results** (winners of a declared election replace the previous holders; ties skipped).
+- Display only — portal permissions still come from roles. Directory profiles show "★ office" badges.
+- v1.6 adds migration `013_executives.sql` — run `npm run migrate` after pulling (no new packages).
+
 ## Install as an app (PWA)
 
 Members can install the portal on their phone or computer like a normal app — no app store needed:

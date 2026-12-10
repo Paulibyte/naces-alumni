@@ -48,6 +48,8 @@ export default function Shell({ brand, modules: on, user, roleLabel, pendingSlip
 
           <div className="nav-label">Association</div>
           {on.news && <L href="/news" count={unreadNews}>Announcements & News</L>}
+          {on.executives && <L href="/executives">Executives</L>}
+          {on.directory && <L href="/members">Members</L>}
           {on.news && publisher && <L href="/news/manage">Manage posts</L>}
           {on.elections && <L href="/elections" count={openElections}>Elections</L>}
           {on.elections && electoral && <L href="/elections/manage">Manage elections</L>}
@@ -88,7 +90,7 @@ export default function Shell({ brand, modules: on, user, roleLabel, pendingSlip
             <form action={logoutAction}>
               <button type="submit">Log out</button>
             </form>
-            <Link href="/account/profile" className="install-link" style={{ padding: 0 }}>👤 My profile</Link>
+            <Link href="/account/profile" className="install-link" style={{ padding: 0 }}>👤 My details</Link>
             <Link href="/account/password" className="install-link" style={{ padding: 0 }}>🔑 Change password</Link>
             <button type="button" className="install-link" onClick={() => window.dispatchEvent(new Event('show-install'))}>📲 Install app</button>
           </div>

@@ -23,7 +23,7 @@ export default async function Profile({ searchParams }) {
   return (
     <div className="auth">
       <div className="auth-card" style={{ maxWidth: 480 }}>
-        <AuthHead brand={brandProps(s)} subtitle={first ? 'Complete your profile' : 'My profile'} />
+        <AuthHead brand={brandProps(s)} subtitle={first ? 'Complete your profile' : 'My details'} />
         {sp?.password === 'changed' && <div className="alert ok">Your new password is saved.</div>}
         {first && (
           <div className="alert info">
@@ -37,7 +37,7 @@ export default async function Profile({ searchParams }) {
           <div className="hint">You can log in with this name. If it is spelt wrongly, ask the Administrator to correct it.</div>
         </div>
         <ProfileForm cfg={cfg} values={values} first={first} />
-        {!first && <p className="small" style={{ textAlign: 'center', marginTop: 14 }}><Link href="/dashboard">← Back to dashboard</Link> · <Link href="/account/password">Change password</Link></p>}
+        {!first && <p className="small" style={{ textAlign: 'center', marginTop: 14 }}><Link href="/dashboard">← Back to dashboard</Link> · <Link href="/account/password">Change password</Link>{s.modules.directory && <> · <Link href="/members/edit">Photo &amp; biography</Link></>}</p>}
       </div>
     </div>
   );

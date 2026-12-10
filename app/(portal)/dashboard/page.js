@@ -9,6 +9,8 @@ import { getOpenUnvoted, fmtDateTime } from '@/lib/elections';
 import { getOpenMeetings } from '@/lib/meetings';
 import { getBalance } from '@/lib/treasury';
 import { getSettings } from '@/lib/settings';
+import { getSpotlight } from '@/lib/directory';
+import Spotlight from '@/app/components/Spotlight';
 
 export default async function Dashboard({ searchParams }) {
   const user = await requireUser();
@@ -25,6 +27,11 @@ export default async function Dashboard({ searchParams }) {
   const meetings = on.meetings ? await getOpenMeetings(user) : [];
   const account = on.treasury ? await getBalance() : null;
   const latest = on.news ? await getFeed(user.id, null, { limit: 4 }) : [];
+  const spot = on.directory ? await getSpotlight() : null;
+  const { rows: [mine] } = on.directory
+    ? await query('SELECT photo_thumb, bio, in_directory FROM users WHERE id = $1', [user.id])
+    : { rows: [null] };
+  const nudge = mine && mine.in_directory && (!mine.photo_thumb || !mine.bio);
   const urgentUnread = latest.filter((p) => p.priority === 'urgent' && !p.is_read);
   const first = user.full_name.split(' ').slice(-1)[0];
   const standingGood = s.outstanding <= 0;
@@ -41,6 +48,11 @@ export default async function Dashboard({ searchParams }) {
 
       {sp?.password === 'changed' && <div className="alert ok">Your new password is saved. Use it next time you log in.</div>}
       {sp?.profile === 'done' && <div className="alert ok">Thank you — your profile is complete. Below is your financial standing with the association.</div>}
+      {nudge && (
+        <div className="alert info">
+          📷 Let members know you — <Link href="/members/edit"><b>add {!mine.photo_thumb && !mine.bio ? 'your photo and a short biography' : !mine.photo_thumb ? 'your photo' : 'a short biography'}</b></Link> to the members directory.
+        </div>
+      )}
       {meetings.map((m) => (
         <Link key={`m${m.id}`} href={`/meeting/${m.id}`} className="notice-strip vote">
           Meeting open: {m.title} ({fmtDateTime(m.starts_at)}). Join now →
@@ -152,6 +164,7 @@ export default async function Dashboard({ searchParams }) {
         </div>
       </div>
 
+      {spot && <Spotlight s={spot} canManage={['admin', 'publicity'].includes(user.role)} />}
       {account && <Link href="/treasury" className="card account-strip">
         <span>Association account balance</span>
         <b>{money(account.balance)}</b>

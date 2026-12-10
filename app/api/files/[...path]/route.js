@@ -16,7 +16,7 @@ export async function GET(_req, { params }) {
     if (!isExecutive(user)) return new Response('Forbidden', { status: 403 });
   } else if (parts[0] === 'receipts') {
     // withdrawal receipts: visible to every signed-in member (transparency)
-  } else if (parts[0] === 'posts' || parts[0] === 'candidates' || parts[0] === 'photos' || parts[0] === 'products') {
+  } else if (parts[0] === 'posts' || parts[0] === 'candidates' || parts[0] === 'photos' || parts[0] === 'products' || parts[0] === 'avatars' || parts[0] === 'mphotos') {
     // news/announcement images: any signed-in member
   } else {
     return new Response('Not found', { status: 404 });
@@ -31,7 +31,7 @@ export async function GET(_req, { params }) {
       headers: {
         'Content-Type': MIME_BY_EXT[ext] || 'application/octet-stream',
         'Content-Disposition': 'inline',
-        'Cache-Control': ['photos', 'products'].includes(parts[0]) ? 'private, max-age=604800, immutable' : 'private, max-age=3600',
+        'Cache-Control': ['photos', 'products', 'avatars', 'mphotos'].includes(parts[0]) ? 'private, max-age=604800, immutable' : 'private, max-age=3600',
         'X-Content-Type-Options': 'nosniff',
       },
     });
