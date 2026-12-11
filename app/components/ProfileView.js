@@ -19,11 +19,19 @@ export default function ProfileView({ m, s, offices = [], extraHead = null }) {
     <>
       <div className="card">
         <div className="profile-head">
+          <div className="avatar-col">
           {m.photo_path ? (
-            <a href={`/api/files/${m.photo_path}`} target="_blank" rel="noreferrer" title="View full photo">
-              <Avatar name={m.full_name} thumb={m.photo_thumb} size={150} />
-            </a>
-          ) : <Avatar name={m.full_name} size={150} />}
+              <a href={`/api/files/${m.photo_path}`} target="_blank" rel="noreferrer" title="View full photo">
+                <Avatar name={m.full_name} thumb={m.photo_thumb} size={150} />
+              </a>
+            ) : <Avatar name={m.full_name} size={150} />}
+            {m.self && (
+              <Link href="/members/edit#my-photo" className={`btn sm ${m.photo_thumb ? 'secondary' : ''} photo-btn`}>📷 {m.photo_thumb ? 'Change photo' : 'Add your photo'}</Link>
+            )}
+            {!m.self && m.staff && (
+              <a href="#staff-edit" className="btn sm secondary photo-btn">📷 {m.photo_thumb ? 'Replace photo' : 'Upload photo'}</a>
+            )}
+          </div>
           <div style={{ flex: 1, minWidth: 220 }}>
             <h1 style={{ margin: '0 0 4px' }}>{m.full_name}</h1>
             <div className="muted">{[m.alumni_set, m.occupation].filter(Boolean).join(' · ')}</div>
@@ -40,7 +48,7 @@ export default function ProfileView({ m, s, offices = [], extraHead = null }) {
                 {m.email && <a className="btn sm secondary" href={`mailto:${m.email}`}>✉ {m.email}</a>}
               </div>
             )}
-            {m.self && <div style={{ marginTop: 12 }}><Link href="/members/edit" className="btn sm">Edit my profile</Link></div>}
+            {m.self && <div style={{ marginTop: 12 }}><Link href="/members/edit" className="btn sm secondary">Edit my photo &amp; biography</Link></div>}
           </div>
         </div>
       </div>

@@ -3,7 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { query, audit } from '@/lib/db';
 import { requireUser } from '@/lib/auth';
 import { savePhoto, removeUpload, hasFile, PHOTO_MAX_BYTES } from '@/lib/uploads';
-import { MAX_MEMBER_PHOTOS } from '@/lib/directory';
+import { MAX_MEMBER_PHOTOS, PROFILE_STAFF } from '@/lib/directory';
 
 const MODS = ['admin', 'publicity']; // can remove photos/biographies and choose the spotlight
 const str = (v) => (v == null ? '' : String(v).trim());
@@ -148,4 +148,53 @@ export async function endSpotlight() {
   await audit({ query }, user.id, 'directory.spotlight_end', {});
   revalidatePath('/members');
   revalidatePath('/dashboard');
+}
+
+/* ---------- Staff (Admin, PRO, Secretary) updating a member's profile for them ---------- */
+
+async function staffTarget(fd) {
+  const staff = await requireUser(PROFILE_STAFF);
+  const memberId = Number(fd.get('member_id'));
+  const { rows: [m] } = await query(`SELECT id, photo_path, photo_thumb FROM users WHERE id = $1 AND status = 'approved'`, [memberId || 0]);
+  return { staff, m };
+}
+
+export async function staffSetMemberPhoto(_prev, fd) {
+  const { staff, m } = await staffTarget(fd);
+  if (!m) return { error: 'Member not found.' };
+  let saved;
+  try {
+    saved = await savePhoto(await readPhoto(fd.get('photo')), 'avatars', 1000, 320);
+  } catch (e) {
+    return { error: e.message || 'That photo could not be used. Try a JPG or PNG.' };
+  }
+  await query('UPDATE users SET photo_path = $1, photo_thumb = $2 WHERE id = $3', [saved.path, saved.thumb, m.id]);
+  await removeUpload(m.photo_path);
+  await removeUpload(m.photo_thumb);
+  await audit({ query }, staff.id, 'directory.photo_set_for', { member_id: m.id });
+  refresh(m.id);
+  revalidatePath('/executives', 'layout');
+  return { ok: true, at: Date.now() };
+}
+
+export async function staffSaveMemberBio(_prev, fd) {
+  const { staff, m } = await staffTarget(fd);
+  const v = {
+    bio: str(fd.get('bio')).replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n'),
+    occupation: str(fd.get('occupation')),
+    location: str(fd.get('location')),
+  };
+  if (!m) return { error: 'Member not found.', values: v };
+  if (v.bio.length > 3000) return { error: 'The biography is too long (3,000 characters max).', values: v };
+  if (v.occupation.length > 120 || v.location.length > 120) return { error: 'Occupation and town must be 120 characters or less.', values: v };
+  await query(
+    `UPDATE users SET bio=$1, occupation=$2, location=$3,
+                      bio_updated_at = CASE WHEN COALESCE(bio,'') <> COALESCE($1,'') THEN now() ELSE bio_updated_at END
+      WHERE id=$4`,
+    [v.bio || null, v.occupation || null, v.location || null, m.id]
+  );
+  await audit({ query }, staff.id, 'directory.bio_set_for', { member_id: m.id });
+  refresh(m.id);
+  revalidatePath('/executives', 'layout');
+  return { ok: true, at: Date.now(), values: v };
 }

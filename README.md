@@ -63,6 +63,8 @@ Everything group-specific is a setting — no code changes or rebuilds:
   show-contact switch), automatic office ordering with ↑/↓, End term / Make current again, delete, and
   **Fill from election results** (winners of a declared election replace the previous holders; ties skipped).
 - Display only — portal permissions still come from roles. Directory profiles show "★ office" badges.
+- v1.6.1: "Add/Change photo" button on your own profile, "My photo & bio" in the menu, and Admin/PRO/Secretary can
+  upload a photo and write the biography for any member or executive (audit-logged). No migration.
 - v1.6 adds migration `013_executives.sql` — run `npm run migrate` after pulling (no new packages).
 
 ## Install as an app (PWA)

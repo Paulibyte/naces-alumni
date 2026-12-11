@@ -6,6 +6,7 @@ import { getAppointment, getOfficesOf, fmtTerm } from '@/lib/executives';
 import { getMemberProfile } from '@/lib/directory';
 import { fmtDate } from '@/lib/format';
 import ProfileView from '@/app/components/ProfileView';
+import StaffProfileEditor from '@/app/components/StaffProfileEditor';
 
 export default async function ExcoProfile({ params }) {
   const viewer = await requireUser();
@@ -36,7 +37,8 @@ export default async function ExcoProfile({ params }) {
           </div>
         )}
       </div>
-      <ProfileView m={{ ...m, self: m.self && s.modules.directory }} s={s} offices={offices.filter((o) => o.id !== a.id)} />
+      <ProfileView m={m} s={s} offices={offices.filter((o) => o.id !== a.id)} />
+      {m.staff && !m.self && <StaffProfileEditor member={{ id: m.id, full_name: m.full_name, photo_thumb: m.photo_thumb, bio: m.bio, occupation: m.occupation, location: m.location }} />}
     </div>
   );
 }

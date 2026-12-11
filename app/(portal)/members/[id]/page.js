@@ -7,6 +7,7 @@ import ProfileView from '@/app/components/ProfileView';
 import { getOfficesOf } from '@/lib/executives';
 import { moderateProfile } from '@/app/actions/directory';
 import SpotlightForm from './SpotlightForm';
+import StaffProfileEditor from '@/app/components/StaffProfileEditor';
 
 export default async function MemberProfile({ params }) {
   const viewer = await requireUser();
@@ -22,6 +23,8 @@ export default async function MemberProfile({ params }) {
       {!m.in_directory && <div className="alert info">{m.self ? 'You are hidden from the directory — only you and the moderators can see this page.' : 'This member has hidden their profile from the directory.'}</div>}
 
       <ProfileView m={m} s={s} offices={offices} />
+
+      {m.staff && !m.self && <StaffProfileEditor member={{ id: m.id, full_name: m.full_name, photo_thumb: m.photo_thumb, bio: m.bio, occupation: m.occupation, location: m.location }} />}
 
       {m.moderator && !m.self && (
         <div className="card">

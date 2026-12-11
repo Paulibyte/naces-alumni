@@ -73,7 +73,8 @@ export default async function ManageExecutives({ searchParams }) {
             <tbody>{g.list.map((a, i) => (
               <tr key={a.id}>
                 <td style={{ width: 44 }}><Avatar name={a.full_name} thumb={a.photo_thumb} size={36} /></td>
-                <td><b>{a.title}</b>{a.message && <div className="small muted">Has a message</div>}</td>
+                <td><b>{a.title}</b>{a.message && <div className="small muted">Has a message</div>}
+                  {!a.photo_thumb && <div className="small"><Link href={`/executives/${a.id}#staff-edit`}>📷 Upload photo</Link></div>}</td>
                 <td>{a.full_name}<div className="small muted">{a.alumni_set}{!a.show_contact && ' · contacts hidden'}</div></td>
                 <td className="small">{fmtTerm(a) || '—'}</td>
                 <td className="small" style={{ whiteSpace: 'nowrap' }}>

@@ -13,7 +13,7 @@ export const metadata = { title: 'Edit my profile' };
 export default async function EditMyProfile() {
   const user = await requireUser();
   const s = await getSettings();
-  if (!s.modules.directory) notFound();
+  if (!s.modules.directory && !s.modules.executives) notFound();
   const { rows: [me] } = await query(
     `SELECT full_name, email, phone, photo_thumb, bio, occupation, location, in_directory, show_phone, show_email
        FROM users WHERE id = $1`, [user.id]
@@ -25,11 +25,11 @@ export default async function EditMyProfile() {
       <div className="page-head">
         <div>
           <h1>Edit my profile</h1>
-          <div className="muted">What other members see in the directory. <Link href={`/members/${user.id}`}>View my profile</Link></div>
+          <div className="muted">Your photo and biography appear in the members directory{s.modules.executives ? ' and, if you hold an office, on the Executives page' : ''}.{s.modules.directory && <> <Link href={`/members/${user.id}`}>View my profile</Link></>}</div>
         </div>
       </div>
 
-      <div className="card">
+      <div className="card" id="my-photo">
         <h2>Profile photo</h2>
         <div className="profile-head">
           <Avatar name={me.full_name} thumb={me.photo_thumb} size={110} />
